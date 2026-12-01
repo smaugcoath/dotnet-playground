@@ -10,9 +10,9 @@ paths:
 real Aspire distributed app, real HTTP calls, real Postgres/Redis in
 containers started by the Aspire host) and integration tests
 (`Pocs.Aspire.Infrastructure.Tests.Integration`, real Postgres via Testcontainers)
-over mocked unit tests. Reserve `Pocs.Aspire.Business.Tests.Unit` (NSubstitute
-mocks) for paths a functional test structurally cannot reach — guard clauses like
-constructor null-checks that DI never triggers in the running app.
+over unit tests. Reserve `Pocs.Aspire.Business.Tests.Unit` for paths a functional
+test structurally cannot reach: guard clauses (constructor null-checks that DI never
+triggers in the running app) and invariants.
 
 **Assert the whole object.** When the thing under test returns a complex value
 (`Option<T>`, `Either<Failure, T>`, an entity, a DTO), build a complete `expected`

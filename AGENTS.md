@@ -77,7 +77,6 @@ matching HTTP response — `ValidationError` via `ToValidationProblem`, every ot
 | API docs | `Microsoft.AspNetCore.OpenApi` (native document generation) + `Scalar.AspNetCore` (reference UI), one document per API version via `Asp.Versioning.OpenApi` |
 | Test isolation | Testcontainers (Postgres, integration tests) |
 | Assertions | **Shouldly** (`ShouldBe`, `ShouldBeEquivalentTo`) — free; do not introduce FluentAssertions v8+ (commercial) |
-| Mocking | NSubstitute (unit tests only) |
 | Test runner | xUnit v3 |
 
 ## Where things live
@@ -95,7 +94,7 @@ matching HTTP response — `ValidationError` via `ToValidationProblem`, every ot
 - `src/Pocs.Aspire.ServiceDefaults/` — shared telemetry, health, resilience wiring.
 - `tests/` — `*.Tests.Functional` (real Aspire app via `AspireHostFixture`),
   `*.Tests.Integration` (real Postgres via Testcontainers), `*.Tests.Unit`
-  (NSubstitute mocks, guard clauses only), `*.Tests.Architecture` (ArchUnitNET rules
+  (only paths functional tests can't reach: guard clauses, invariants), `*.Tests.Architecture` (ArchUnitNET rules
   over the layer dependencies).
 
 Detailed coding and testing conventions load on demand from `.claude/rules/`.
