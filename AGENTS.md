@@ -41,6 +41,7 @@ sequenceDiagram
     participant Service as CreateService (Business)
     participant Validator as FluentValidation
     participant Repo as IUserRepository (Infrastructure)
+    participant UoW as IUnitOfWork (Infrastructure)
     participant DB as Postgres
 
     Client->>Endpoint: POST /api/v1/users
@@ -48,7 +49,10 @@ sequenceDiagram
     Service->>Validator: ValidateAsync(request)
     Validator-->>Service: ValidationResult
     Service->>Repo: EmailExistsExceptForUser / CreateAsync
-    Repo->>DB: EF Core query/insert
+    Repo->>DB: EF Core query (CreateAsync only tracks the entity)
+    Service->>UoW: SaveChangesAsync
+    UoW->>DB: EF Core insert
+    UoW-->>Service: Either<Failure, Unit> (email unique violation -> EmailAlreadyExistsError)
     Service-->>Endpoint: Either<Failure, CreateResponse>
     Endpoint-->>Client: 201 Created / 400 ValidationProblem / 409 Conflict
 ```
