@@ -20,6 +20,7 @@ graph TD
 
     AppHost -. orchestrates .-> ApiService
     ApiService --> Business
+    ApiService --> Domain
     ApiService --> Infrastructure
     ApiService --> ServiceDefaults
     Business --> Domain
@@ -40,6 +41,7 @@ sequenceDiagram
     participant Service as CreateService (Business)
     participant Validator as FluentValidation
     participant Repo as IUserRepository (Infrastructure)
+    participant UoW as IUnitOfWork (Infrastructure)
     participant DB as Postgres
 
     Client->>Endpoint: POST /api/v1/users
@@ -47,7 +49,10 @@ sequenceDiagram
     Service->>Validator: ValidateAsync(request)
     Validator-->>Service: ValidationResult
     Service->>Repo: EmailExistsExceptForUser / CreateAsync
-    Repo->>DB: EF Core query/insert
+    Repo->>DB: EF Core query (CreateAsync only tracks the entity)
+    Service->>UoW: SaveChangesAsync
+    UoW->>DB: EF Core insert
+    UoW-->>Service: Either<Failure, Unit> (email unique violation -> EmailAlreadyExistsError)
     Service-->>Endpoint: Either<Failure, CreateResponse>
     Endpoint-->>Client: 201 Created / 400 ValidationProblem / 409 Conflict
 ```
@@ -72,7 +77,6 @@ matching HTTP response — `ValidationError` via `ToValidationProblem`, every ot
 | API docs | `Microsoft.AspNetCore.OpenApi` (native document generation) + `Scalar.AspNetCore` (reference UI), one document per API version via `Asp.Versioning.OpenApi` |
 | Test isolation | Testcontainers (Postgres, integration tests) |
 | Assertions | **Shouldly** (`ShouldBe`, `ShouldBeEquivalentTo`) — free; do not introduce FluentAssertions v8+ (commercial) |
-| Mocking | NSubstitute (unit tests only) |
 | Test runner | xUnit v3 |
 
 ## Where things live
@@ -90,7 +94,7 @@ matching HTTP response — `ValidationError` via `ToValidationProblem`, every ot
 - `src/Pocs.Aspire.ServiceDefaults/` — shared telemetry, health, resilience wiring.
 - `tests/` — `*.Tests.Functional` (real Aspire app via `AspireHostFixture`),
   `*.Tests.Integration` (real Postgres via Testcontainers), `*.Tests.Unit`
-  (NSubstitute mocks, guard clauses only), `*.Tests.Architecture` (ArchUnitNET rules
+  (only paths functional tests can't reach: guard clauses, invariants), `*.Tests.Architecture` (ArchUnitNET rules
   over the layer dependencies).
 
 Detailed coding and testing conventions load on demand from `.claude/rules/`.

@@ -18,15 +18,11 @@ paths:
 
 **Functional error handling.** The `Either<Failure, TResponse>` / `Match` contract
 is in `AGENTS.md`; `Option<T>` marks absence. Value-object factories
-(`Email.From`, `FirstName.From`, `UserId.From`, ...) still throw `ArgumentException`: they guard invariants that validation has already
-enforced at the boundary, so a throw there is a programmer error, not an expected
-failure. `IUnitOfWork.SaveChangesAsync` (the persistence adapter, `AppDbContext`)
-returns `Task<Either<Failure, Unit>>` and translates storage rejections into domain
-failures itself: a violation of the user email unique index becomes
-`EmailAlreadyExistsError`, a `DbUpdateConcurrencyException` (row removed concurrently)
-becomes `NotFoundError`, any other unique violation a detail-free
-`UniqueConstraintViolationError`. Constraint names never leave Infrastructure. Other
-`DbUpdateException`s are unmapped and reach the exception handler as a 500.
+(`Email.From`, `FirstName.From`, `UserId.From`, ...) throw `ArgumentException` on
+purpose: validation has already enforced their invariants at the boundary, so a
+throw there is a programmer error. `IUnitOfWork.SaveChangesAsync` translates
+storage rejections into domain failures. Constraint names never leave
+Infrastructure.
 
 **Versioned routing convention.** All user-facing routes live under
 `api/v{version:apiVersion}/...`, wired via `NewApiVersionSet()` /
