@@ -20,6 +20,7 @@ graph TD
 
     AppHost -. orchestrates .-> ApiService
     ApiService --> Business
+    ApiService --> Domain
     ApiService --> Infrastructure
     ApiService --> ServiceDefaults
     Business --> Domain
